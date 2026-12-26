@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#101827">
+    <title>Optik Form Okuyucu</title>
+
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MASAÜSTÜ EKRANI (sadece masaüstünde görünür) -->
+    <div id="masaustuEkrani" style="display:none;">
+        <div class="masaustu-kutu">
+            <h1>📋 Optik Form Yazdırma</h1>
+            <p class="masaustu-uyari">
+                Diğer işlemlerin yapılabilmesi için uygulamanın mobil cihazdan açılması gerekir.
+            </p>
+            <iframe src="form.html" class="masaustu-form"></iframe>
+        </div>
+    </div>
+
+    <!-- MOBİL UYGULAMA EKRANI -->
+    <div id="mobilUygulama">
+
+        <header>
+            <h1>📋 Optik Form Okuyucu</h1>
+            <p>25 soru · 5 seçenek · 9 haneli öğrenci numarası</p>
+        </header>
+
+        <main>
+
+            <!-- ÜÇ AŞAMALI DOĞRULAMA -->
+            <div class="dogrulama-kutu">
+                <label class="dogrulama-label">
+                    <input type="checkbox" id="ucAsamaliDogrulama" checked>
+                    <span>✅ ÜÇ AŞAMALI DOĞRULAMA</span>
+                </label>
+                <p class="dogrulama-aciklama">
+                    Etkinleştirildiğinde cevap anahtarı ve her öğrenci formu art arda üç kez
+                    aynı sonucu okumadan kabul edilmez.
+                </p>
+            </div>
+
+            <!-- SEKMELER -->
+            <nav class="sekmeler">
+                <button class="sekme-btn aktif" data-sekme="anahtar">🔑 Anahtar</button>
+                <button class="sekme-btn" data-sekme="tarama">📷 Öğrenci Tarama</button>
+                <button class="sekme-btn" data-sekme="sonuclar">📊 Sonuçlar</button>
+            </nav>
+
+            <!-- ================= ANAHTAR SEKMESİ ================= -->
+            <section id="anahtar" class="sekme icerik-aktif">
+                <h2>1. Cevap Anahtarını Tanımla</h2>
+                <p class="bilgi-metni">
+                    Formu kameraya tutarken kâğıdın <b>ÜST KENARI kameranın SOLUNA</b> bakmalı
+                    (form saat yönünün tersine 90° çevrilmiş olmalı). Flaş kapalı olmalı.
+                    Dört köşe işaretinin tamamı kadrajda görünmeli.
+                    Öğrenci numarası <b>000000000</b> olan form cevap anahtarıdır;
+                    önce bu formu okutmalısınız.
+                </p>
+
+                <div class="kamera-kapsayici">
+                    <video id="anahtarKamera" autoplay playsinline muted></video>
+                    <canvas id="anahtarCanvas" style="display:none;"></canvas>
+                    <div id="anahtarYonUyari" class="yon-uyari" style="display:none;">
+                        ⚠️ Formu döndürün! Üst kenar kameranın soluna bakmalı.
+                    </div>
+                    <div id="anahtarDogrulamaGosterge" class="dogrulama-gosterge" style="display:none;"></div>
+                </div>
+
+                <div class="buton-satir">
+                    <button id="anahtarKameraAcBtn" class="btn-mavi">📷 Kamerayı Aç</button>
+                    <button id="anahtarKameraKapatBtn" class="btn-gri">⏹ Kamerayı Kapat</button>
+                </div>
+                <div class="buton-satir">
+                    <button id="anahtarFenerBtn" class="btn-sari">🔦 Feneri Aç</button>
+                    <button id="anahtarFormYazdirBtn" class="btn-gri">🖨 Optik Formu Yazdır</button>
+                </div>
+
+                <p id="anahtarDurum" class="durum-metni">Henüz cevap anahtarı kaydedilmedi.</p>
+
+                <div id="anahtarSonuc" class="sonuc-kutu" style="display:none;">
+                    <h3>Cevap Anahtarı</h3>
+                    <div id="anahtarBaloncuklar" class="baloncuk-grid"></div>
+                    <button id="anahtarSilBtn" class="btn-kirmizi">🗑 Cevap Anahtarını Sil ve Yeniden Okut</button>
+                </div>
+            </section>
+
+            <!-- ================= ÖĞRENCİ TARAMA SEKMESİ ================= -->
+            <section id="tarama" class="sekme">
+                <h2>2. Öğrenci Formunu Tara</h2>
+                <p class="bilgi-metni">
+                    Önce öğrenci numarası <b>000000000</b> olan cevap anahtarını okutun.
+                    Anahtar kaydedilmeden öğrenci taraması yapılamaz.
+                    Formun <b>ÜST KENARI kameranın SOLUNA</b> bakmalı; flaş kapalı olmalı.
+                    Dört köşe işaretinin tamamı kadrajda olmalı.
+                </p>
+
+                <div class="kamera-kapsayici">
+                    <video id="taramaKamera" autoplay playsinline muted></video>
+                    <canvas id="taramaCanvas" style="display:none;"></canvas>
+                    <div id="taramaYonUyari" class="yon-uyari" style="display:none;">
+                        ⚠️ Formu döndürün! Üst kenar kameranın soluna bakmalı.
+                    </div>
+                    <div id="taramaDogrulamaGosterge" class="dogrulama-gosterge" style="display:none;"></div>
+                </div>
+
+                <div class="buton-satir">
+                    <button id="taramaKameraAcBtn" class="btn-mavi">📷 Kamerayı Aç</button>
+                    <button id="taramaKameraKapatBtn" class="btn-gri">⏹ Kamerayı Kapat</button>
+                </div>
+                <div class="buton-satir">
+                    <button id="taramaFenerBtn" class="btn-sari">🔦 Feneri Aç</button>
+                    <button id="taramaFormYazdirBtn" class="btn-gri">🖨 Optik Formu Yazdır</button>
+                </div>
+
+                <div class="elle-ad-kutu">
+                    <label for="elleAdSoyad">Ad Soyad (isteğe bağlı; kayıtlı numara bulunamazsa kullanılır):</label>
+                    <input type="text" id="elleAdSoyad" placeholder="Öğrencinin adı soyadı">
+                </div>
+
+                <p id="taramaDurum" class="durum-metni">Kamera kapalı.</p>
+
+                <div id="taramaSonuc" class="sonuc-kutu" style="display:none;">
+                    <h3>Okuma Sonucu</h3>
+                    <div id="taramaOzet" class="ozet-metni"></div>
+                    <div id="taramaBaloncuklar" class="baloncuk-grid"></div>
+                </div>
+            </section>
+
+            <!-- ================= SONUÇLAR SEKMESİ ================= -->
+            <section id="sonuclar" class="sekme">
+                <h2>Sınav Sonuçları</h2>
+
+                <div class="buton-satir">
+                    <button id="csvIndirBtn" class="btn-mavi">⬇ CSV İndir</button>
+                    <button id="sonuclariSilBtn" class="btn-kirmizi">🗑 Sonuçları Sil</button>
+                </div>
+
+                <p class="bilgi-metni">Sonuçlar bu cihazın tarayıcısında saklanır.</p>
+
+                <div id="sonucListesi" class="sonuc-liste"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- POP-UP KATMANI -->
+    <div id="popupKatman" class="popup-katman" style="display:none;">
+        <div id="popupKutu" class="popup-kutu">
+            <p id="popupMesaj"></p>
+            <button id="popupTamamBtn" class="btn-mavi" style="display:none;">Tamam</button>
+        </div>
+    </div>
+
+    <script src="image-processing.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>
